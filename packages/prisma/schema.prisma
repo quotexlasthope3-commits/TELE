@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  avatarUrl     String?
+  githubToken   String?   // encrypted
+  railwayToken  String?   // encrypted
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  projects      Project[]
+  checkpoints   Checkpoint[]
+}
+
+model Project {
+  id              String    @id @default(cuid())
+  name            String
+  slug            String
+  description     String?
+  spec            Json      // ProjectSpec JSON
+  fileTree        Json      // { path: content }
+  status          String    @default("draft") // draft | building | ready | error
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  repoUrl         String?
+  repoId          String?
+  railwayProjectId String?
+  railwayServiceId String?
+  deployUrl       String?
+  envVars         Json?     // { key: value }
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  messages        Message[]
+  checkpoints     Checkpoint[]
+  deployments     Deployment[]
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role      String   // user | agent | system
+  content   String   @db.Text
+  metadata  Json?    // { stage?: string, files?: string[], error?: string }
+  createdAt DateTime @default(now())
+}
+
+model Checkpoint {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  label     String
+  spec      Json
+  fileTree  Json
+  createdAt DateTime @default(now())
+}
+
+model Deployment {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status    String   @default("pending") // pending | building | success | failed
+  logs      String?  @db.Text
+  url       String?
+  createdAt DateTime @default(now())
+}
+
+model ModelHealth {
+  id              String   @id @default(cuid())
+  modelId         String   @unique
+  taskClass       String
+  successRate     Float    @default(1.0)
+  avgLatencyMs    Int      @default(0)
+  lastUsedAt      DateTime @default(now())
+  lastFailedAt    DateTime?
+  failureCount    Int      @default(0)
+  rateLimitedAt   DateTime?
+  cooldownUntil   DateTime?
+  updatedAt       DateTime @updatedAt
+}
+
+model CacheEntry {
+  id        String   @id @default(cuid())
+  hash      String   @unique
+  taskClass String
+  response  String   @db.Text
+  createdAt DateTime @default(now())
+}

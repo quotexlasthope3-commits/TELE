@@ -1,0 +1,20 @@
+{
+  "name": "@xca/model-router",
+  "version": "1.0.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "openai": "^4.52.0",
+    "ioredis": "^5.4.0",
+    "crypto-js": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/crypto-js": "^4.2.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}
